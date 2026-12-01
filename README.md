@@ -107,7 +107,7 @@ node skills\article2media\engine\scripts\doctor.mjs   # 先体检
 | `PYTHONUTF8=1` | Windows 下跑 Python 子进程时设；配音链路内部已自动加上 |
 | `OPENAI_API_KEY` / `OPENAI_BASE_URL` / `GEMINI_API_KEY` | 只有 AI 插画 / 漫画需要 |
 
-## 这一轮加固了什么（引擎，2.3.2）
+## 引擎加固清单（2.3.2 + 2.4.1）
 
 改动都在 `skills/article2media/engine/scripts/`，每条都对应一次真实的返工。
 
@@ -125,6 +125,9 @@ Windows 编辑器与 PowerShell 5.1 的 `utf8` 会写 BOM，`JSON.parse` 报 `Un
 
 **5. 中文路径在 Python 子进程里变乱码 → 统一 `PYTHONUTF8=1`**（`lib/video/voice.mjs`）
 Windows 下 Python 管道输出默认 GBK，含中文的路径在 JSON 里变 mojibake，写文件时目录不存在（`ENOENT`）。配音链路 spawn 时固定带上这个变量。
+
+**6. 短字幕被审片误判成"丢帧"，整条片子白跑 → 按字宽归一化**（`lib/video/render.mjs`，2.4.1）
+`captionDropouts()` 用全片字幕带的边缘能量中位数当基准（`< 中位数 × 0.3` 判空）。短句的绝对能量天然低：3 字的「再动手」实测 4.03，而中位数是 13.79（阈值 4.14），画面明明正常却报 `37 帧 / 787` 并让 `make` 退出码 1。现在先按可见字数归一化再比；把字幕带人为涂白的 0.5 秒仍能精确抓出 16 帧。
 
 > 2.4.0 之前这里还有一层 PI-Desktop 包装（`manifest.json` / `main.js`）。为了让 Codex 这类不认插件协议的宿主也能用，包装层已删除，能力全部落在 skill 本身：`AGENTS.md` 给 agent 看，`scripts/install.mjs` 负责装。
 

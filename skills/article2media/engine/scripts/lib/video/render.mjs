@@ -283,7 +283,13 @@ const STAGE_JS = String.raw`
 /**
  * Frames of the encoded video in which a caption should be fully shown but the caption band is empty (the caption
  * flickers out for a frame). Measured on the real pixels: horizontal edge energy of the band, which text produces
- * and an empty band does not. Returns { frames: [frame numbers], checked } or null when it cannot measure.
+ * and an empty band does not.
+ *
+ * Energy is normalized per visible character before comparing. An absolute threshold punishes short lines: a
+ * three-character caption (「再动手」≈ 4.0) never comes near the median of ten-character lines (≈ 13.8) even though
+ * it renders perfectly, so it was reported as a dropout and failed the run. Per-character energy for a correctly
+ * rendered line sits in the same band regardless of length.
+ * Returns { frames: [frame numbers], checked } or null when it cannot measure.
  * skip: [[from, to]] stretches left out because moving footage fills the band there (a full-frame clip), which
  * would read as text.
  */
@@ -298,18 +304,21 @@ export function captionDropouts(mp4, captions, fps, skip = []) {
     for (let y = 0; y < H; y++) for (let x = 1; x < W; x++) e += Math.abs(r.stdout[f * n + y * W + x] - r.stdout[f * n + y * W + x - 1]);
     return e / n;
   };
+  // Visible cells of the line: tags dropped, whitespace collapsed — what actually puts ink in the band.
+  const cells = (html) => Math.max(1, String(html || '').replace(/<[^>]+>/g, '').replace(/\s/g, '').length || 1);
   // Only frames where a caption is fully up (after its fade-in, before its fade-out).
   const want = [];
   for (let f = 0; f < total; f++) {
     const t = f / fps;
     if (skip.some(([a, b]) => t >= a && t <= b)) continue;
-    if (captions.some((c) => t >= c.t + (c.fadeIn === false ? 0.04 : 0.2) && t <= c.until - (c.fadeOut === false ? 0.04 : 0.25))) want.push([f, energy(f)]);
+    const c = captions.find((c) => t >= c.t + (c.fadeIn === false ? 0.04 : 0.2) && t <= c.until - (c.fadeOut === false ? 0.04 : 0.25));
+    if (c) want.push([f, energy(f), cells(c.html)]);
   }
   if (!want.length) return { frames: [], checked: 0 };
-  const sorted = want.map((w) => w[1]).sort((a, b) => a - b);
-  const median = sorted[Math.floor(sorted.length / 2)];
-  if (median < 0.5) return null; // nothing measurable in the band (e.g. captions off)
-  return { frames: want.filter(([, e]) => e < median * 0.3).map(([f]) => f), checked: want.length };
+  const medianOf = (vals) => vals.sort((a, b) => a - b)[Math.floor(vals.length / 2)];
+  if (medianOf(want.map((w) => w[1])) < 0.5) return null; // nothing measurable in the band (e.g. captions off)
+  const perCell = medianOf(want.map((w) => w[1] / w[2]));
+  return { frames: want.filter(([, e, k]) => e / k < perCell * 0.3).map(([f]) => f), checked: want.length };
 }
 
 function ff(args, opts = {}) {
