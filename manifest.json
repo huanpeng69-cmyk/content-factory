@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "id": "local.article2media",
+  "name": "Article2Media",
+  "version": "2.3.2",
+  "description": "把文章或视频做成可直接发布的中文视觉内容：文章抓取、视频转文字、改写（总结）、全文翻译、长图、小红书等比例卡片、公众号排版、口播视频、白板论证、漫画。10 个能力各自独立可组合，12 套主题，产出自动验收。注入 11 个 skill 并把各能力入口脚本注册为 agent 工具，驱动本机 Node + Chromium（Edge）渲染。",
+  "i18n": {
+    "en": {
+      "name": "Article2Media",
+      "description": "Turn an article or video into publish-ready Chinese visual content: fetch, video transcript, rewrite (summary), full translation, long image, cards (3:4/4:5/1:1/9:16), WeChat layout, explainer video, whiteboard, comic. Ten independent, combinable capabilities, 12 themes, auto-verified output. Injects 11 skills and registers each capability's entry script as an agent tool, rendering via local Node + Chromium (Edge).",
+      "safetyNotes": "Runs the article2media Node scripts already installed in this plugin with your user permissions. Fetch and transcribe may contact remote sites you name (X/YouTube/Bilibili/Douyin, web pages); rendering drives your local Edge browser headlessly. Optional AI illustration / comic call Codex CLI or OpenAI/Gemini only when you ask for them."
+    },
+    "zh-CN": {
+      "name": "Article2Media",
+      "description": "把文章或视频做成可直接发布的中文视觉内容：文章抓取、视频转文字、改写（总结）、全文翻译、长图、小红书等比例卡片、公众号排版、口播视频、白板论证、漫画。10 个能力各自独立可组合，12 套主题，产出自动验收。注入 11 个 skill 并把各能力入口脚本注册为 agent 工具，驱动本机 Node + Chromium（Edge）渲染。",
+      "safetyNotes": "以你的用户权限运行插件内已安装的 article2media Node 脚本。抓取与转写可能访问你点名的远程站点（X/YouTube/B站/抖音、网页）；渲染会用无头模式驱动本机 Edge 浏览器。仅在你要求时，AI 插画/漫画才会调用 Codex CLI 或 OpenAI/Gemini。"
+    }
+  },
+  "author": "threerocks (wrapped for PI-Desktop)",
+  "main": "main.js",
+  "contributes": {
+    "skills": [
+      "skills/article2media/SKILL.md",
+      "skills/article-fetch/SKILL.md",
+      "skills/video-transcript/SKILL.md",
+      "skills/article-rewrite/SKILL.md",
+      "skills/article-translate/SKILL.md",
+      "skills/long-image/SKILL.md",
+      "skills/image-cards/SKILL.md",
+      "skills/wechat-layout/SKILL.md",
+      "skills/explainer-video/SKILL.md",
+      "skills/logic-whiteboard/SKILL.md",
+      "skills/article-comic/SKILL.md"
+    ],
+    "agentTools": [
+      {
+        "name": "a2m_fetch",
+        "description": "抓取文章：X 长文/帖子/线程、网页、微信公众号、本地 Markdown 或文本 → article.md。参数：source（URL 或本地文件绝对路径）。",
+        "risk": "medium",
+        "schema": { "type": "object", "properties": { "source": { "type": "string", "description": "URL 或本地文件绝对路径" } }, "required": ["source"] }
+      },
+      {
+        "name": "a2m_transcribe",
+        "description": "视频转文字：抖音/YouTube/B 站链接、本地视频/音频、.srt/.vtt → 逐字稿 article.md。参数：source（链接或本地文件），可选 prompt、terms。",
+        "risk": "medium",
+        "schema": { "type": "object", "properties": { "source": { "type": "string", "description": "视频/音频链接或本地文件绝对路径" }, "prompt": { "type": "string", "description": "可选，人名/术语提示" }, "terms": { "type": "string", "description": "可选，错词=>正词词表文件路径" } } }
+      },
+      {
+        "name": "a2m_rewrite_check",
+        "description": "校验改写稿 content.json（加 --ratio 可连卡片一起查）。参数：path 为 content.json 绝对路径。",
+        "risk": "low",
+        "schema": { "type": "object", "properties": { "path": { "type": "string", "description": "content.json 绝对路径" }, "ratio": { "type": "string", "description": "可选，如 3:4" } } }
+      },
+      {
+        "name": "a2m_rewrite_export",
+        "description": "改写稿 content.json → rewrite.md + 图表图片。参数：path。",
+        "risk": "low",
+        "schema": { "type": "object", "properties": { "path": { "type": "string", "description": "content.json 绝对路径" } } }
+      },
+      {
+        "name": "a2m_translate_check",
+        "description": "翻译检查：核对 article.md 与 article.zh.md 块数结构是否一致。参数：src、dst。",
+        "risk": "low",
+        "schema": { "type": "object", "properties": { "src": { "type": "string" }, "dst": { "type": "string" } } }
+      },
+      {
+        "name": "a2m_long_image",
+        "description": "长图：content.json → 总结长图（手机版；--wide 杂志版，--theme 指定主题）；article.md → 一字不改原文长图。参数：path，可选 theme、wide、page、out。",
+        "risk": "low",
+        "schema": { "type": "object", "properties": { "path": { "type": "string", "description": "content.json 或 article.md 绝对路径" }, "theme": { "type": "string", "description": "主题名或 all" }, "wide": { "type": "boolean" }, "out": { "type": "string" } } }
+      },
+      {
+        "name": "a2m_cards",
+        "description": "卡片：content.json → 总结卡片（--ratio 3:4/4:5/1:1/9:16，--covers 多封面，--form onepage/quotes/qa）；article.md → 原文卡片。参数：path，可选 ratio、covers、form、out。",
+        "risk": "low",
+        "schema": { "type": "object", "properties": { "path": { "type": "string", "description": "content.json 或 article.md 绝对路径" }, "ratio": { "type": "string", "description": "3:4 / 4:5 / 1:1 / 9:16" }, "covers": { "type": "boolean" }, "form": { "type": "string", "enum": ["onepage", "quotes", "qa"] }, "out": { "type": "string" } } }
+      },
+      {
+        "name": "a2m_wechat",
+        "description": "公众号排版：article.md / article.zh.md / rewrite.md → 可粘贴图文 + 头图 + 封面。参数：path，可选 theme、title、digest。",
+        "risk": "low",
+        "schema": { "type": "object", "properties": { "path": { "type": "string", "description": "文章或 rewrite.md 绝对路径" }, "theme": { "type": "string" }, "title": { "type": "string" }, "digest": { "type": "string" } } }
+      },
+      {
+        "name": "a2m_fonts",
+        "description": "下载主题字体到本地缓存（约 65MB），之后出图不联网。参数：可选 mirror。",
+        "risk": "low",
+        "schema": { "type": "object", "properties": { "mirror": { "type": "string", "description": "可选字体镜像主机" } } }
+      },
+      {
+        "name": "a2m_doctor",
+        "description": "环境检查：报告 Node、Chrome（Edge）、出图服务、视频工具的可用状态。",
+        "risk": "low",
+        "schema": { "type": "object", "properties": {} }
+      }
+    ]
+  },
+  "permissions": [
+    "agent.prompt.inject",
+    "agent.tool.register"
+  ],
+  "engines": {
+    "piDesktop": ">=0.2.0"
+  },
+  "categories": [
+    "content-creation"
+  ],
+  "changelog": "2.3.2: Windows 实战加固——video.json 解析剥离 UTF-8 BOM；check 增加竖屏安全区高度启发式、voice 写法与音色库校验、渲染前自检摘要；edge-tts 合成失败 3 次重试；Python 子进程统一 PYTHONUTF8=1；去掉本机 venv 硬编码路径。2.3.1: 把 threerocks/article2media 的 11 个 skill 包装成 PI-Desktop 插件，注册为 agent 工具，用本机 Edge 渲染。",
+  "safetyNotes": "以你的用户权限运行插件内已安装的 article2media Node 脚本。抓取与转写可能访问你点名的远程站点（X/YouTube/B站/抖音、网页）；渲染用无头模式驱动本机 Edge。仅在你要求时，AI 插画/漫画才会调用 Codex CLI 或 OpenAI/Gemini。",
+  "activationEvents": [
+    "onStartup"
+  ]
+}

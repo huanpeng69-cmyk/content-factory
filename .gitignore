@@ -1,0 +1,16 @@
+# 依赖与产物
+node_modules/
+/dist/
+*.piplug
+
+# 生成物（渲染 / 视频 / 抽帧 / 缓存）—— 只在仓库根生效，别误伤 skills/**/lib/video/
+/out/
+/Temp/
+/voices/
+*.log
+voice/chunks/
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
+desktop.ini
