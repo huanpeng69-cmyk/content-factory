@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 2.4.0 — 改名内容加工厂，脱离 PI-Desktop 插件形态
+
+同一个仓库，换一种存在方式：从"某个宿主的插件"变成"任何 agent 都能装的 skill 包"。
+
+- **项目改名**：内容加工厂（content-factory）。仓库从 `article2media-pi` 迁移，旧地址自动跳转。
+- **删除包装层**：`manifest.json` / `main.js` 移除。插件协议是宿主私有的，Codex 这类不认它的宿主完全用不上；能力本来就都在 skill 里。
+- **新增 `AGENTS.md`**：给 agent 的说明书——三条硬规则（先 check 再 make、中文进文件、JSON 整文件重写）、命令表、环境变量、缺能力时怎么回话。Codex CLI 与多数 agent 会自动读根目录的这份文件。
+- **新增 `scripts/install.mjs`**：把 11 个 skill 装进任意 skills 目录，支持 junction/symlink 与复制两种模式、`--only` 选装、`--list` 看常见宿主目录。
+- **新增 `docs/INSTALL.md`**：Claude Code / Codex / Cursor / 纯命令行的接入方式，卸载，以及常见报错对照表（含"找不到共享引擎"的处理）。
+- **`scripts/validate.mjs` 重写**：改为校验 SKILL frontmatter（name / description、name 与目录同名）、各 skill 的 `../../article2media/engine/scripts/` 是否真的解析得到、全部 `.mjs` 通过 `node --check`、JSON 可解析、无本机路径。
+
+引擎本身未改动，2.3.2 的加固全部保留（BOM 剥离、安全区预警、音色校验、edge-tts 重试、`PYTHONUTF8`）。
+
 ## 2.3.2 — Windows 实战加固
 
 对着真实稿件跑到出片，把返工过的坑回写成引擎里的自动拦截。

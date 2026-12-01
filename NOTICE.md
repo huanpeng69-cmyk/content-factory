@@ -9,10 +9,11 @@
   - `skills/article2media/engine/scripts/lib/video/voice.mjs` —— edge-tts 失败退避重试、Python 子进程 `PYTHONUTF8=1`。
 - 其余文件与上游一致，未做静默改写。
 
-## 2. 包装层（`manifest.json`、`main.js`）
+## 2. 接入层（`AGENTS.md`、`scripts/install.mjs`、`scripts/validate.mjs`、`docs/INSTALL.md`）
 
-- 由本仓库作者编写，MIT。作用是把上述 skill 注入 PI-Desktop，并把各能力入口脚本注册为 `a2m_*` agent 工具。
+- 由本仓库作者编写，MIT。作用是把这套 skill 装进任意宿主的 skills 目录、并提供 agent 可读的规则与命令表。
 - 不含上游引擎代码，也不修改上游算法。
+- 2.4.0 之前曾以 PI-Desktop 插件形态分发（`manifest.json` / `main.js`）；为让不认插件协议的宿主（如 Codex CLI）也能用，该层已移除，历史提交里仍可查到。
 
 ## 3. `docs/`
 
@@ -27,4 +28,4 @@
 
 ## 5. 示例内容
 
-`skills/article-rewrite/examples/` 等目录下的示例文章与改写稿仅用于测试，版权归原作者。
+`examples/` 与 `skills/article-rewrite/examples/` 下的示例文章、改写稿与视频脚本仅用于测试，版权归原作者。
