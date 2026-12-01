@@ -22,6 +22,9 @@
 
 - 新增 `docs/TECHNIQUES.md`（口播视频流水线踩坑库）与 `docs/VIDEO-ENGINES.md`（两套视频引擎分工与同框流程），已脱敏。
 - 新增 `extras/whiteboard-print-style/`（版画风样式覆盖）；同时移除了该文件里一个未被调用、且 `node --check` 直接报错的死函数。
+- 新增 `docs/PROJECT.md`（项目介绍：定位、能力地图、实测数字、边界）与 README 的截图区。
+- 新增 `docs/preview/` 六张真实产物截图：长图、3:4 卡片总览、公众号图文与头图、口播视频审片接触表、版画风白板。
+- 新增 `examples/demo-video.json`（5 镜 / 30 秒）与 `examples/README.md`：用来验证环境能否出片的最小样例。
 
 ## 2.3.1 — 初次包装
 

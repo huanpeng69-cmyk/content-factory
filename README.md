@@ -4,6 +4,8 @@
 
 它本身不是新引擎：**11 个 skill 是上游的，着色的是包装层 + 一轮实战加固**（解析容错、渲染前自检、配音重试、跨平台路径）。如果你只想要上游原始能力，请直接装上游；如果你在 Windows 上被 BOM、中文路径、静默回退的音色、渲到一半才发现溢出折腾过，这里的补丁是现成的。
 
+想先看它解决什么、适合谁、实测数字 → [docs/PROJECT.md](docs/PROJECT.md)。
+
 ```
 article.md ──┬─→ 改写 content.json ─┬─→ 长图 ─┐
              │                     ├─→ 卡片 ─┤
@@ -11,6 +13,32 @@ article.md ──┬─→ 改写 content.json ─┬─→ 长图 ─┐
              ├─→ 公众号排版 ───────┤         │
              └─→ 口播视频 video.json ─→ make ─┘
 ```
+
+## 截图
+
+下面六张都是本仓库代码的真实产物（Windows + Edge 无头；示例稿件是仓库自带的 `skills/article-rewrite/examples/gallery.json`）。
+
+**总结长图** — `long.mjs`：2 页，1080×9762，手机一屏往下读
+
+![总结长图](docs/preview/01-long-image.jpg)
+
+**小红书卡片组** — `cards.mjs --ratio 3:4`：11 张 1080×1440，附总览图与发帖文案
+
+![卡片总览](docs/preview/02-cards-overview.jpg)
+
+**公众号图文** — `export.mjs` → `wechat.mjs`：可粘贴 HTML + 头图，77 个正文块逐字校验通过
+
+![公众号图文](docs/preview/03-wechat.png)
+
+![公众号头图](docs/preview/04-wechat-cover.png)
+
+**口播视频** — `video.mjs make`：29.4 秒 / 882 帧 / 1080×1920，审片自动出关键帧接触表（每格标了时间点和镜末）
+
+![视频审片接触表](docs/preview/05-video-stills.jpg)
+
+**白板版画风**（`extras/`）— 纸纹底 + 手绘框逐条出现
+
+![版画风白板](docs/preview/06-whiteboard-print.jpg)
 
 ## 能力（11 个 skill / 10 个 agent 工具）
 
@@ -106,9 +134,13 @@ manifest.json              插件清单：11 个 skill + 10 个 agent 工具
 main.js                    包装层：把入口脚本注册成工具，注入引擎与环境变量
 skills/                    上游 11 个 skill（含共享引擎 skills/article2media/engine）
 scripts/validate.mjs       仓库自检：语法、JSON、manifest 与 skills 一致性、本机路径泄漏
+docs/PROJECT.md            项目介绍：解决什么、适合谁、实测数字
+docs/preview/              截图（README 里引用的六张）
+examples/demo-video.json   可跑的口播视频样例（5 镜 / 30 秒）
 docs/TECHNIQUES.md         口播视频流水线踩坑库（现象 → 根因 → 修复 → 状态）
 docs/VIDEO-ENGINES.md      两套讲解视频引擎的分工、边界与同框合成流程
 extras/whiteboard-print-style/  白板引擎的"版画风"样式覆盖
+examples/                  示例与用法
 ```
 
 ## 文档
@@ -116,13 +148,15 @@ extras/whiteboard-print-style/  白板引擎的"版画风"样式覆盖
 - [docs/TECHNIQUES.md](docs/TECHNIQUES.md) — 音频、JSON 编辑、Windows 工具链；每条都要求"能回溯到具体案例"。
 - [docs/VIDEO-ENGINES.md](docs/VIDEO-ENGINES.md) — 什么时候用模板引擎、什么时候用手绘引擎，以及把 article2media 成片抽帧嵌进白板页面的同框流程（含 6 个实测坑）。
 - [extras/whiteboard-print-style/README.md](extras/whiteboard-print-style/README.md) — 版画风样式：纸张纤维 + 霉斑噪点 + 暖纸底色，替换白板引擎的 `styles/print/style.js` 即生效。
+- [docs/PROJECT.md](docs/PROJECT.md) — 项目介绍：定位、能力地图、三条常用组合、实测数据与边界。
+- [examples/README.md](examples/README.md) — 可直接跑的最小样例，以及 upstream 自带的改写稿素材。
 
 ## 自检
 
 ```powershell
 node --check main.js
 node scripts\validate.mjs
-# ✓ validate: 176 files, 11 skills, 0 problems
+# ✓ validate: 185 files, 11 skills, 0 problems
 ```
 
 `validate.mjs` 查四件事：所有 JSON 能解析（容忍 BOM）、入口脚本通过 `node --check`、`manifest.json` 声明的 skill 与 `skills/` 目录完全对应、仓库内没有本机绝对路径。改动后跑一次再提交；要在 GitHub Actions 里跑同一套检查，需要先给 `gh` 授权 `workflow` scope（`gh auth refresh -s workflow`）。

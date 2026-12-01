@@ -1,0 +1,78 @@
+{
+  "director": {
+    "audience": "想把手里的长文一稿多发的人",
+    "core": "同一份原稿，可以长出长图、卡片、公众号和竖屏视频",
+    "hook_strategy": "数字承诺",
+    "rehooks": ["第二件事：版式各不相同", "三步走完"],
+    "payoff": ["s4"]
+  },
+  "cover": {
+    "kicker": "article2media-pi",
+    "title": "一篇长文\n出 **5 种** 成品"
+  },
+  "voice": { "id": "news-man" },
+  "theme": "editorial",
+  "scenes": [
+    {
+      "id": "s1",
+      "type": "number",
+      "chip": "开场",
+      "label": "成品形态",
+      "start_text": "零种",
+      "from": 0,
+      "to": 5,
+      "suffix": " 种",
+      "count_cue": "五种",
+      "lines": ["一篇三千字的长文，能出**五种**成品。"]
+    },
+    {
+      "id": "s2",
+      "type": "list",
+      "chip": "第一件事",
+      "title": "先抓正文",
+      "title_cue": "抓正文",
+      "items": [
+        { "text": "X 长文与线程", "cue": "长文" },
+        { "text": "微信公众号", "cue": "公众号" },
+        { "text": "本地 Markdown", "cue": "Markdown" }
+      ],
+      "lines": ["第一步是**抓正文**：X 长文、公众号、本地 Markdown，都能落成一份 article.md。"]
+    },
+    {
+      "id": "s3",
+      "type": "list",
+      "chip": "第二件事",
+      "title": "版式各不相同",
+      "title_cue": "版式",
+      "items": [
+        { "text": "1080 宽长图", "cue": "长图" },
+        { "text": "3:4 小红书卡片", "cue": "卡片" },
+        { "text": "公众号图文", "cue": "公众号" }
+      ],
+      "lines": ["同一份稿子，出长图、卡片、公众号图文，版式各不相同。"]
+    },
+    {
+      "id": "s4",
+      "type": "stats",
+      "chip": "规模",
+      "items": [
+        { "value": 11, "suffix": " 个", "label": "skill", "cue": "十一个" },
+        { "value": 12, "suffix": " 套", "label": "主题", "cue": "十二套" }
+      ],
+      "lines": ["插件里装了十一个 skill，配十二套主题。"]
+    },
+    {
+      "id": "s5",
+      "type": "checklist",
+      "chip": "收尾",
+      "items": [
+        { "text": "抓取与清洗", "cue": "抓取" },
+        { "text": "改写与校验", "cue": "改写" },
+        { "text": "出图与出片", "cue": "出片" }
+      ],
+      "cta": "先跑 doctor 看环境",
+      "cta_cue": "doctor",
+      "lines": ["抓取、改写、出片三步走完；先跑 **doctor** 看环境缺什么，再动手。"]
+    }
+  ]
+}
