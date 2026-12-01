@@ -177,3 +177,7 @@ node scripts\validate.mjs
 
 打包、安装脚本与加固补丁：MIT（见 [LICENSE](LICENSE)）。
 `skills/` 本体：MIT，版权归 [threerocks](https://github.com/threerocks) 所有；`extras/` 的样式覆盖基于 sitor-ai/frametell 引擎的样式约定。详见 [NOTICE.md](NOTICE.md)。
+
+## 致谢
+
+感谢 [linux.do](https://linux.do/) 的佬友们 —— 社区里的交流与分享，是这套东西能被整理出来的底气。
